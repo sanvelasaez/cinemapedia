@@ -10,6 +10,7 @@ class MoviesSlideShow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context).colorScheme;
     return SizedBox(
       height: 210,
       width: double.infinity,
@@ -17,6 +18,15 @@ class MoviesSlideShow extends StatelessWidget {
           viewportFraction: 0.8,
           scale: 0.9,
           itemCount: movies.length,
+          autoplay: true,
+          pagination: SwiperPagination(
+              builder: DotSwiperPaginationBuilder(
+                activeColor: theme.primary,
+                color: theme.secondary,
+                space: 5,
+                activeSize: 13,
+              ),
+              margin: const EdgeInsets.symmetric()),
           itemBuilder: (context, index) {
             // Se puede simplificar con =>
             final movie = movies[index];
