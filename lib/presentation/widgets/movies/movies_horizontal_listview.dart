@@ -1,4 +1,5 @@
 import 'package:animate_do/animate_do.dart';
+import 'package:cinemapedia/config/helpers/human_format.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter/material.dart';
 
@@ -83,24 +84,39 @@ class _Slide extends StatelessWidget {
           // Titulo de la pelicula
           SizedBox(
             width: 150,
-            child: Text(
-              movie.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: textstyles.titleSmall,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                movie.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textstyles.titleSmall,
+              ),
             ),
           ),
 
           // Valoracion de la pelicula
-          Row(
-            children: [
-              Icon(Icons.star_half_rounded, color: Colors.yellow.shade800),
-              const SizedBox(width: 3),
-              Text('${movie.voteAverage}', style: textstyles.bodyMedium?.copyWith(color: Colors.yellow.shade800)),
-              const SizedBox(width: 10),
-              Text('${movie.popularity}', style: textstyles.bodySmall),
-            ],
-          )
+          SizedBox(
+            width: 150,
+            child: Row(
+              children: [
+                const SizedBox(width: 5),
+                Icon(Icons.star_half_rounded, color: Colors.yellow.shade800),
+                const SizedBox(width: 3),
+                Text(
+                  '${movie.voteAverage}',
+                  style: textstyles.bodyMedium?.copyWith(color: Colors.yellow.shade800),
+                ),
+                const Spacer(),
+                Text(
+                  HumanFormats.number(movie.popularity),
+                  style: textstyles.bodySmall,
+                  textAlign: TextAlign.end,
+                ),
+                const SizedBox(width: 10),
+              ],
+            ),
+          ),
         ],
       ),
     );
