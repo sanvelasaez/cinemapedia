@@ -7,15 +7,19 @@ import 'package:dio/dio.dart';
 
 class MoviedbDatasource extends MoviesDataSource {
   final dio = Dio(BaseOptions(
-      baseUrl: 'https://api.themoviedb.org/3',
-      queryParameters: {
-        'api_key': Environment.MOVIEDB_KEY,
-        'language': 'es-ES'
-      }));
+    baseUrl: 'https://api.themoviedb.org/3',
+    queryParameters: {
+      'api_key': Environment.MOVIEDB_KEY,
+      'language': 'es-ES',
+    },
+  ));
 
   @override
   Future<List<Movie>> getNowPlaying({int page = 1}) async {
-    final response = await dio.get('/movie/now_playing');
+    final response = await dio.get('/movie/now_playing', queryParameters: {
+      'page': page,
+    });
+    print("Pagina nº" + page.toString());
     final moviedbResponse = MoviedbResponse.fromJson(response.data);
 
     final List<Movie> movies = moviedbResponse.results
