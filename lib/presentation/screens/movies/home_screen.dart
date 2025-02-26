@@ -36,66 +36,68 @@ class _HomeViewState extends ConsumerState<_HomeView> {
 
   @override
   Widget build(BuildContext context) {
+    final initialLoading = ref.watch(initialLoadingProvider);
+    if (initialLoading) return const FullScreenLoader();
+
     final nowPlayingMovies = ref.watch(nowPlayingMoviesProvider);
     final slideShowMovies = ref.watch(moviesSlideshowProvider);
     final popularMovies = ref.watch(popularMoviesProvider);
     final upcomingMovies = ref.watch(upcomingMoviesProvider);
     final topRatedMovies = ref.watch(topRatedMoviesProvider);
 
-    if (slideShowMovies.isEmpty) {
-      return const CircularProgressIndicator();
-    }
-
-    return CustomScrollView(
-      slivers: [
-        const SliverAppBar(
-          floating: true,
-          flexibleSpace: FlexibleSpaceBar(
-            title: CustomAppBar(),
+    return Visibility(
+      visible: !initialLoading,
+      child: CustomScrollView(
+        slivers: [
+          const SliverAppBar(
+            floating: true,
+            flexibleSpace: FlexibleSpaceBar(
+              title: CustomAppBar(),
+            ),
           ),
-        ),
-        SliverList(
-            delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            return Column(
-              children: [
-                MoviesSlideShow(movies: slideShowMovies),
-                // Bloque en cines
-                MoviesHorizontalView(
-                  movies: nowPlayingMovies,
-                  title: 'En cines',
-                  subTitle: 'Lunes 20',
-                  loadNextPage: () => ref.read(nowPlayingMoviesProvider.notifier).loadNextPage(),
-                ),
-                // Bloque proximamente
-                MoviesHorizontalView(
-                  movies: upcomingMovies,
-                  title: 'Proximamente',
-                  subTitle: 'En este mes',
-                  loadNextPage: () => ref.read(upcomingMoviesProvider.notifier).loadNextPage(),
-                ),
-                // Mejor valoradas
-                MoviesHorizontalView(
-                  movies: topRatedMovies,
-                  title: 'Mejor valoradas',
-                  //subTitle: '',
-                  loadNextPage: () => ref.read(topRatedMoviesProvider.notifier).loadNextPage(),
-                ),
-                // Bloque populares
-                MoviesHorizontalView(
-                  movies: popularMovies,
-                  title: 'Populares',
-                  //subTitle: '',
-                  loadNextPage: () => ref.read(popularMoviesProvider.notifier).loadNextPage(),
-                ),
+          SliverList(
+              delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              return Column(
+                children: [
+                  MoviesSlideShow(movies: slideShowMovies),
+                  // Bloque en cines
+                  MoviesHorizontalView(
+                    movies: nowPlayingMovies,
+                    title: 'En cines',
+                    subTitle: 'Lunes 20',
+                    loadNextPage: () => ref.read(nowPlayingMoviesProvider.notifier).loadNextPage(),
+                  ),
+                  // Bloque proximamente
+                  MoviesHorizontalView(
+                    movies: upcomingMovies,
+                    title: 'Proximamente',
+                    subTitle: 'En este mes',
+                    loadNextPage: () => ref.read(upcomingMoviesProvider.notifier).loadNextPage(),
+                  ),
+                  // Mejor valoradas
+                  MoviesHorizontalView(
+                    movies: topRatedMovies,
+                    title: 'Mejor valoradas',
+                    //subTitle: '',
+                    loadNextPage: () => ref.read(topRatedMoviesProvider.notifier).loadNextPage(),
+                  ),
+                  // Bloque populares
+                  MoviesHorizontalView(
+                    movies: popularMovies,
+                    title: 'Populares',
+                    //subTitle: '',
+                    loadNextPage: () => ref.read(popularMoviesProvider.notifier).loadNextPage(),
+                  ),
 
-                const SizedBox(height: 20),
-              ],
-            );
-          },
-          childCount: 1,
-        ))
-      ],
+                  const SizedBox(height: 20),
+                ],
+              );
+            },
+            childCount: 1,
+          ))
+        ],
+      ),
     );
   }
 }

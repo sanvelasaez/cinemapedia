@@ -49,6 +49,7 @@ class _MoviesHorizontalViewState extends State<MoviesHorizontalView> {
         children: [
           if (widget.title != null || widget.subTitle != null)
             _Title(title: widget.title, subTitle: widget.subTitle),
+          const SizedBox(height: 15),
           Expanded(
             child: ListView.builder(
               controller: scrollController,
@@ -56,7 +57,7 @@ class _MoviesHorizontalViewState extends State<MoviesHorizontalView> {
               itemCount: widget.movies.length,
               physics: const BouncingScrollPhysics(),
               itemBuilder: (context, index) {
-                return _Slide(movie: widget.movies[index]);
+                return FadeInRight(child: _Slide(movie: widget.movies[index]));
               },
             ),
           ),
@@ -84,11 +85,13 @@ class _Slide extends StatelessWidget {
           // Portada de la pelicula
           SizedBox(
             width: 150,
+            height: 220,
             child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: Image.network(
                   movie.posterPath,
-                  width: 150,
+                  // width: 150,
+                  fit: BoxFit.cover,
                   loadingBuilder: (context, child, loadingProgress) {
                     if (loadingProgress != null) {
                       return const Padding(
