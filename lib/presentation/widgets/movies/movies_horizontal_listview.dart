@@ -2,6 +2,7 @@ import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/config/helpers/human_format.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router_plus/go_router_plus.dart';
 
 class MoviesHorizontalView extends StatefulWidget {
   final List<Movie> movies;
@@ -44,9 +45,10 @@ class _MoviesHorizontalViewState extends State<MoviesHorizontalView> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 350,
+      height: 370,
       child: Column(
         children: [
+          const SizedBox(height: 15),
           if (widget.title != null || widget.subTitle != null)
             _Title(title: widget.title, subTitle: widget.subTitle),
           const SizedBox(height: 15),
@@ -57,7 +59,9 @@ class _MoviesHorizontalViewState extends State<MoviesHorizontalView> {
               itemCount: widget.movies.length,
               physics: const BouncingScrollPhysics(),
               itemBuilder: (context, index) {
-                return FadeInRight(child: _Slide(movie: widget.movies[index]));
+                return FadeInRight(
+                  child: _Slide(movie: widget.movies[index]),
+                );
               },
             ),
           ),
@@ -75,6 +79,7 @@ class _Slide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textstyles = Theme.of(context).textTheme;
+    const double slideWidth = 150;
 
     return Container(
       // Contenedor principal
@@ -84,13 +89,12 @@ class _Slide extends StatelessWidget {
         children: [
           // Portada de la pelicula
           SizedBox(
-            width: 150,
+            width: slideWidth,
             height: 220,
             child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: Image.network(
                   movie.posterPath,
-                  // width: 150,
                   fit: BoxFit.cover,
                   loadingBuilder: (context, child, loadingProgress) {
                     if (loadingProgress != null) {
@@ -103,7 +107,10 @@ class _Slide extends StatelessWidget {
                         ),
                       );
                     }
-                    return FadeIn(child: child);
+                    return GestureDetector(
+                      onTap: () => context.push('/movie/${movie.id}'),
+                      child: FadeIn(child: child),
+                    );
                   },
                 )),
           ),
@@ -112,7 +119,7 @@ class _Slide extends StatelessWidget {
 
           // Titulo de la pelicula
           SizedBox(
-            width: 150,
+            width: slideWidth,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
@@ -124,9 +131,11 @@ class _Slide extends StatelessWidget {
             ),
           ),
 
+          const Spacer(),
+
           // Valoracion de la pelicula
           SizedBox(
-            width: 150,
+            width: slideWidth,
             child: Row(
               children: [
                 const SizedBox(width: 5),
