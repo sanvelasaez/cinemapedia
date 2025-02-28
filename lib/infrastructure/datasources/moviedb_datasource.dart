@@ -2,6 +2,7 @@ import 'package:cinemapedia/config/constants/environment.dart';
 import 'package:cinemapedia/domain/datasources/movies_datasource.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:cinemapedia/infrastructure/mappers/movie_mapper.dart';
+import 'package:cinemapedia/infrastructure/models/moviedb/moviedb_movie_details.dart';
 import 'package:cinemapedia/infrastructure/models/moviedb/moviedb_response.dart';
 import 'package:dio/dio.dart';
 
@@ -23,6 +24,18 @@ class MoviedbDatasource extends MoviesDataSource {
         .toList();
 
     return movies;
+  }
+
+  Movie _jsonToMovieDetails(Map<String, dynamic> json) {
+    final moviedbResponse = MoviedbResponse.fromJson(json);
+
+    final List<Movie> movies = moviedbResponse.results
+        .where((moviedbMovie) => moviedbMovie.posterPath != 'noposter')
+        .map((moviedbMovie) => MovieMapper.moviedbToEntity(moviedbMovie))
+        .toList();
+    final movie = movies.first;
+
+    return movie;
   }
 
   @override
@@ -55,5 +68,16 @@ class MoviedbDatasource extends MoviesDataSource {
       'page': page,
     });
     return _jsonToMovies(response.data);
+  }
+
+  @override
+  Future<Movie> getMovieDetails(int id) async {
+    final response = await dio.get('/movie/$id');
+    if (response.statusCode != 200) throw Exception('Failed to load movie details for id: $id');
+
+    final movieDetails = MoviedbMovieDetails.fromJson(response.data);
+    final Movie movie = MovieMapper.movieDetailsToEntity(movieDetails);
+
+    return movie;
   }
 }

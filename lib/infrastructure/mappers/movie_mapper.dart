@@ -1,5 +1,6 @@
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:cinemapedia/infrastructure/models/moviedb/moviedb_movie.dart';
+import 'package:cinemapedia/infrastructure/models/moviedb/moviedb_movie_details.dart';
 
 class MovieMapper {
   static Movie moviedbToEntity(MoviedbMovie moviedbMovie) => Movie(
@@ -21,5 +22,26 @@ class MovieMapper {
         video: moviedbMovie.video,
         voteAverage: moviedbMovie.voteAverage,
         voteCount: moviedbMovie.voteCount,
+      );
+
+  static Movie movieDetailsToEntity(MoviedbMovieDetails moviedbMovieDetails) => Movie(
+        adult: moviedbMovieDetails.adult,
+        backdropPath: moviedbMovieDetails.backdropPath != ''
+            ? 'https://image.tmdb.org/t/p/w500${moviedbMovieDetails.backdropPath}'
+            : 'https://sd.keepcalms.com/i-w600/keep-calm-poster-not-found.jpg',
+        genreIds: moviedbMovieDetails.genres.map((e) => e.name).toList(),
+        id: moviedbMovieDetails.id,
+        originalLanguage: moviedbMovieDetails.originalLanguage,
+        originalTitle: moviedbMovieDetails.originalTitle,
+        overview: moviedbMovieDetails.overview,
+        popularity: moviedbMovieDetails.popularity,
+        posterPath: moviedbMovieDetails.posterPath != ''
+            ? 'https://image.tmdb.org/t/p/w500${moviedbMovieDetails.posterPath}'
+            : 'https://sd.keepcalms.com/i-w600/keep-calm-poster-not-found.jpg',
+        releaseDate: moviedbMovieDetails.releaseDate,
+        title: moviedbMovieDetails.title,
+        video: moviedbMovieDetails.video,
+        voteAverage: moviedbMovieDetails.voteAverage,
+        voteCount: moviedbMovieDetails.voteCount,
       );
 }
