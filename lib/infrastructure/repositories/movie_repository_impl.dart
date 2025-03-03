@@ -28,7 +28,7 @@ class MovieRepositoryImpl implements MoviesRepository {
   }
 
   @override
-  Future<Movie> getMovieDetails(int id) {
+  Future<Movie> getMovieDetails(String id) {
     return datasource.getMovieDetails(id);
   }
 }

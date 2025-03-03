@@ -71,7 +71,7 @@ class MoviedbDatasource extends MoviesDataSource {
   }
 
   @override
-  Future<Movie> getMovieDetails(int id) async {
+  Future<Movie> getMovieDetails(String id) async {
     final response = await dio.get('/movie/$id');
     if (response.statusCode != 200) throw Exception('Failed to load movie details for id: $id');
 
