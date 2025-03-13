@@ -33,12 +33,84 @@ class MovieScreenState extends ConsumerState<MovieScreen> {
 
     return Scaffold(
       body: CustomScrollView(
-        slivers: [_CustomSlideAppBar(movie: movie)],
+        slivers: [
+          _CustomSlideAppBar(movie: movie),
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => _MovieDetails(movie: movie),
+              childCount: 1,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
+class _MovieDetails extends StatelessWidget {
+  final Movie movie;
+
+  const _MovieDetails({required this.movie});
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final textStyles = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Descripcion de la pelicula
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              SizedBox(
+                width: size.width * 0.9,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Sipnosis: ",
+                      style: textStyles.headlineLarge,
+                      textAlign: TextAlign.left,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      movie.overview,
+                      style: textStyles.bodyLarge,
+                      textAlign: TextAlign.justify,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        // Generos de la pelicula
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: Wrap(
+            children: [
+              ...movie.genreIds.map(
+                (genre) => Container(
+                  margin: const EdgeInsets.only(right: 10),
+                  child: Chip(
+                    label: Text(genre),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 100),
+      ],
+    );
+  }
+}
+
+// Sliver para configurar el estilo y fondo de pantalla con la imagen de la pelicula
 class _CustomSlideAppBar extends StatelessWidget {
   final Movie movie;
   const _CustomSlideAppBar({required this.movie});
