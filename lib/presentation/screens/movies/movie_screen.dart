@@ -1,5 +1,6 @@
+import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
-import 'package:cinemapedia/presentation/providers/movies/movie_details_provider.dart';
+import 'package:cinemapedia/presentation/providers/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,6 +22,7 @@ class MovieScreenState extends ConsumerState<MovieScreen> {
     super.initState();
 
     ref.read(movieDetailsProvider.notifier).loadMovie(widget.movieId);
+    ref.read(actorsByMovieProvider.notifier).loadActors(widget.movieId);
   }
 
   @override
@@ -71,9 +73,9 @@ class _MovieDetails extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Sipnosis: ",
-                      style: textStyles.headlineLarge,
-                      textAlign: TextAlign.left,
+                      movie.title,
+                      style: textStyles.titleLarge?.copyWith(fontWeight: FontWeight.bold, fontSize: 28),
+                      textAlign: TextAlign.start,
                     ),
                     const SizedBox(height: 10),
                     Text(
@@ -104,8 +106,93 @@ class _MovieDetails extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 100),
+        // Reparto
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: Text(
+            "Reparto",
+            style: textStyles.headlineMedium,
+            textAlign: TextAlign.left,
+          ),
+        ),
+        // Lista de actores
+        _ActorsByMovie(movieId: movie.id.toString()),
       ],
+    );
+  }
+}
+
+class _ActorsByMovie extends ConsumerWidget {
+  final String movieId;
+
+  const _ActorsByMovie({required this.movieId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final actors = ref.watch(actorsByMovieProvider)[movieId];
+
+    if (actors == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return SizedBox(
+      height: 300,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: actors.length,
+        itemBuilder: (context, index) {
+          final actor = actors[index];
+          final size = MediaQuery.of(context).size * 0.3;
+
+          return Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FadeInRight(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.network(
+                      actor.profilePath,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        width: size.width,
+                        height: 195,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[300],
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Icon(Icons.person_rounded, size: 80, color: Colors.grey),
+                      ),
+                      width: 130,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                SizedBox(
+                  width: size.width,
+                  child: Text(
+                    actor.name,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                SizedBox(
+                  width: size.width,
+                  child: Text(
+                    actor.character ?? '',
+                    maxLines: 2,
+                    overflow: TextOverflow.visible,
+                    softWrap: true,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontStyle: FontStyle.italic),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -126,11 +213,6 @@ class _CustomSlideAppBar extends StatelessWidget {
       pinned: true,
       flexibleSpace: FlexibleSpaceBar(
         titlePadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-        title: Text(
-          movie.title,
-          style: const TextStyle(fontSize: 20),
-          textAlign: TextAlign.start,
-        ),
         background: Stack(
           children: [
             // Poster de la pelicula
@@ -138,6 +220,10 @@ class _CustomSlideAppBar extends StatelessWidget {
               child: Image.network(
                 movie.posterPath,
                 fit: BoxFit.cover,
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress != null) return const SizedBox();
+                  return FadeIn(child: child);
+                },
               ),
             ),
             // Gradiente para el titulo
