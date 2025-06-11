@@ -17,7 +17,7 @@ class MovieMapper {
         posterPath: moviedbMovie.posterPath != ''
             ? 'https://image.tmdb.org/t/p/w500${moviedbMovie.posterPath}'
             : 'noposter',
-        releaseDate: moviedbMovie.releaseDate,
+        releaseDate: moviedbMovie.releaseDate!,
         title: moviedbMovie.title,
         video: moviedbMovie.video,
         voteAverage: moviedbMovie.voteAverage,
