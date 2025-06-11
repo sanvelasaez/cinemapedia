@@ -2,8 +2,12 @@ import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter/material.dart';
 
+typedef SearchMoviesCallback = Future<List<Movie>> Function(String query);
+
 class SearchMovieDelegate extends SearchDelegate<Movie?> {
-  SearchMovieDelegate() : super(searchFieldLabel: 'Buscar Películas');
+  final SearchMoviesCallback searchMovies;
+
+  SearchMovieDelegate({required this.searchMovies}) : super(searchFieldLabel: 'Buscar películas');
 
   @override
   List<Widget>? buildActions(BuildContext context) {
@@ -42,6 +46,67 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
   @override
   Widget buildSuggestions(BuildContext context) {
     // Aquí se mostrarían las sugerencias basadas en la consulta actual
-    return Center(child: Text('Sugerencias para "$query"'));
+    return FutureBuilder(
+      future: searchMovies(query),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final movies = snapshot.data ?? [];
+
+        return GridView.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            mainAxisSpacing: 0,
+            crossAxisSpacing: 0,
+            childAspectRatio: 0.55,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          itemCount: movies.length,
+          itemBuilder: (context, index) {
+            if (movies.isEmpty) {
+              return Center(
+                child: Text(
+                  'No hay resultados para "$query"',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              );
+            }
+
+            final movie = movies[index];
+
+            return GestureDetector(
+              onTap: () => close(context, movie),
+              child: Container(
+                width: 100,
+                margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FadeIn(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.network(
+                          movie.posterPath,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      movie.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 }
