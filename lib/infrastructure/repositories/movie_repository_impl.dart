@@ -31,4 +31,9 @@ class MovieRepositoryImpl implements MoviesRepository {
   Future<Movie> getMovieDetails(String id) {
     return datasource.getMovieDetails(id);
   }
+
+  @override
+  Future<List<Movie>> searchMovies(String query, {int page = 1}) {
+    return datasource.searchMovies(query, page: page);
+  }
 }

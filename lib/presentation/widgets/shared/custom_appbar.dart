@@ -1,3 +1,4 @@
+import 'package:cinemapedia/presentation/delegates/search_movie_delegate.dart';
 import 'package:flutter/material.dart';
 
 class CustomAppBar extends StatelessWidget {
@@ -20,7 +21,15 @@ class CustomAppBar extends StatelessWidget {
               const SizedBox(width: 5),
               Text('Cinemapedia', style: titleStyle),
               const Spacer(),
-              IconButton(onPressed: () {}, icon: const Icon(Icons.search))
+              IconButton(
+                onPressed: () {
+                  showSearch(
+                    context: context,
+                    delegate: SearchMovieDelegate(),
+                  );
+                },
+                icon: const Icon(Icons.search),
+              )
             ],
           ),
         ),
