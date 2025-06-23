@@ -21,6 +21,7 @@ class MovieScreenState extends ConsumerState<MovieScreen> {
   void initState() {
     super.initState();
 
+    debugPrint('MovieScreen opened with movieId: ${widget.movieId}');
     ref.read(movieDetailsProvider.notifier).loadMovie(widget.movieId);
     ref.read(actorsByMovieProvider.notifier).loadActors(widget.movieId);
   }
