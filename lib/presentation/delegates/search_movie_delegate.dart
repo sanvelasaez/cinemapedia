@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter/material.dart';
@@ -6,8 +8,29 @@ typedef SearchMoviesCallback = Future<List<Movie>> Function(String query);
 
 class SearchMovieDelegate extends SearchDelegate<Movie?> {
   final SearchMoviesCallback searchMovies;
+  StreamController<List<Movie>> debouncedMovies = StreamController.broadcast();
+  Timer? _debounceTimer;
 
   SearchMovieDelegate({required this.searchMovies}) : super(searchFieldLabel: 'Buscar películas');
+
+  void clearStreams() {
+    if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
+    debouncedMovies.close();
+  }
+
+  void _onQueryChanged(String query) {
+    if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
+
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () async {
+      if (query.isEmpty) {
+        debouncedMovies.add([]);
+        return;
+      }
+
+      final movies = await searchMovies(query);
+      debouncedMovies.add(movies);
+    });
+  }
 
   @override
   List<Widget>? buildActions(BuildContext context) {
@@ -32,6 +55,7 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
     return IconButton(
       icon: const Icon(Icons.arrow_back_rounded),
       onPressed: () {
+        clearStreams();
         close(context, null);
       },
     );
@@ -73,8 +97,12 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
                 ),
               );
             }
-
-            return _MovieItem(movie: movies[index]);
+            return _MovieItem(
+                movie: movies[index],
+                onMovieSelected: (context, movie) {
+                  clearStreams();
+                  close(context, movie);
+                });
           },
         );
       },
@@ -84,13 +112,14 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
 
 class _MovieItem extends StatelessWidget {
   final Movie movie;
+  final Function onMovieSelected;
 
-  const _MovieItem({required this.movie});
+  const _MovieItem({required this.movie, required this.onMovieSelected});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => Navigator.pop(context, movie),
+      onTap: () => onMovieSelected(context, movie),
       child: Container(
         width: 100,
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
