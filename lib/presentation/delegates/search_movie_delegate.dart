@@ -8,10 +8,15 @@ typedef SearchMoviesCallback = Future<List<Movie>> Function(String query);
 
 class SearchMovieDelegate extends SearchDelegate<Movie?> {
   final SearchMoviesCallback searchMovies;
+  final List<Movie> initialMovies;
+
   StreamController<List<Movie>> debouncedMovies = StreamController.broadcast();
   Timer? _debounceTimer;
 
-  SearchMovieDelegate({required this.searchMovies}) : super(searchFieldLabel: 'Buscar películas');
+  SearchMovieDelegate({
+    required this.searchMovies,
+    this.initialMovies = const [],
+  }) : super(searchFieldLabel: 'Buscar películas');
 
   void clearStreams() {
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
@@ -22,11 +27,6 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
 
     _debounceTimer = Timer(const Duration(milliseconds: 500), () async {
-      if (query.isEmpty) {
-        debouncedMovies.add([]);
-        return;
-      }
-
       final movies = await searchMovies(query);
       debouncedMovies.add(movies);
     });
@@ -70,8 +70,12 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
   @override
   Widget buildSuggestions(BuildContext context) {
     // Aquí se mostrarían las sugerencias basadas en la consulta actual
-    return FutureBuilder(
-      future: searchMovies(query),
+    _onQueryChanged(query);
+
+    return StreamBuilder(
+      //future: searchMovies(query),
+      initialData: initialMovies,
+      stream: debouncedMovies.stream,
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
