@@ -43,7 +43,7 @@ class MoviedbMovie {
         posterPath: json["poster_path"] ?? '',
         releaseDate: (json["release_date"] != null && (json["release_date"] as String).isNotEmpty)
             ? DateTime.parse(json["release_date"])
-            : null,
+            : DateTime(1900, 1, 1),
         title: json["title"] ?? '',
         video: json["video"] ?? '',
         voteAverage: json["vote_average"].toDouble() ?? 0.0,
