@@ -42,46 +42,47 @@ class HomeViewState extends ConsumerState<HomeView> {
             ),
           ),
           SliverList(
-              delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              return Column(
-                children: [
-                  MoviesSlideShow(movies: slideShowMovies),
-                  // Bloque en cines
-                  MoviesHorizontalView(
-                    movies: nowPlayingMovies,
-                    title: 'En cines',
-                    subTitle: 'Lunes 20',
-                    loadNextPage: () => ref.read(nowPlayingMoviesProvider.notifier).loadNextPage(),
-                  ),
-                  // Bloque proximamente
-                  MoviesHorizontalView(
-                    movies: upcomingMovies,
-                    title: 'Proximamente',
-                    subTitle: 'En este mes',
-                    loadNextPage: () => ref.read(upcomingMoviesProvider.notifier).loadNextPage(),
-                  ),
-                  // Mejor valoradas
-                  MoviesHorizontalView(
-                    movies: topRatedMovies,
-                    title: 'Mejor valoradas',
-                    //subTitle: '',
-                    loadNextPage: () => ref.read(topRatedMoviesProvider.notifier).loadNextPage(),
-                  ),
-                  // Bloque populares
-                  MoviesHorizontalView(
-                    movies: popularMovies,
-                    title: 'Populares',
-                    //subTitle: '',
-                    loadNextPage: () => ref.read(popularMoviesProvider.notifier).loadNextPage(),
-                  ),
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                return Column(
+                  children: [
+                    MoviesSlideShow(movies: slideShowMovies),
+                    // Bloque en cines
+                    MoviesHorizontalView(
+                      movies: nowPlayingMovies,
+                      title: 'En cines',
+                      subTitle: 'Lunes 20',
+                      loadNextPage: () => ref.read(nowPlayingMoviesProvider.notifier).loadNextPage(),
+                    ),
+                    // Bloque proximamente
+                    MoviesHorizontalView(
+                      movies: upcomingMovies,
+                      title: 'Proximamente',
+                      subTitle: 'En este mes',
+                      loadNextPage: () => ref.read(upcomingMoviesProvider.notifier).loadNextPage(),
+                    ),
+                    // Mejor valoradas
+                    MoviesHorizontalView(
+                      movies: topRatedMovies,
+                      title: 'Mejor valoradas',
+                      //subTitle: '',
+                      loadNextPage: () => ref.read(topRatedMoviesProvider.notifier).loadNextPage(),
+                    ),
+                    // Bloque populares
+                    MoviesHorizontalView(
+                      movies: popularMovies,
+                      title: 'Populares',
+                      //subTitle: '',
+                      loadNextPage: () => ref.read(popularMoviesProvider.notifier).loadNextPage(),
+                    ),
 
-                  const SizedBox(height: 20),
-                ],
-              );
-            },
-            childCount: 1,
-          ))
+                    const SizedBox(height: 20),
+                  ],
+                );
+              },
+              childCount: 1,
+            ),
+          )
         ],
       ),
     );
