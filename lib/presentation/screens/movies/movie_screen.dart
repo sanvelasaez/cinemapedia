@@ -198,14 +198,20 @@ class _ActorsByMovie extends ConsumerWidget {
   }
 }
 
+final isFavoriteProvider = FutureProvider.family.autoDispose((ref, int movieId) {
+  final localStorageRepository = ref.watch(localStorageRepositoryProvider);
+  return localStorageRepository.isMovieFavorite(movieId);
+});
+
 // Sliver para configurar el estilo y fondo de pantalla con la imagen de la pelicula
-class _CustomSlideAppBar extends StatelessWidget {
+class _CustomSlideAppBar extends ConsumerWidget {
   final Movie movie;
   const _CustomSlideAppBar({required this.movie});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final size = MediaQuery.of(context).size;
+    final isFavorite = ref.watch(isFavoriteProvider(movie.id));
 
     return SliverAppBar(
       backgroundColor: Colors.black,
@@ -213,8 +219,16 @@ class _CustomSlideAppBar extends StatelessWidget {
       actions: [
         IconButton(
           // icon: const Icon(Icons.favorite_border),
-          icon: const Icon(Icons.favorite_rounded, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
+          icon: isFavorite.when(
+              loading: () => const CircularProgressIndicator(strokeWidth: 2),
+              error: (_, __) => const Icon(Icons.error_outline),
+              data: (isFavorite) => isFavorite
+                  ? const Icon(Icons.favorite_rounded, color: Colors.redAccent)
+                  : const Icon(Icons.favorite_border)),
+          onPressed: () {
+            ref.watch(localStorageRepositoryProvider).toggleFavorite(movie);
+            ref.invalidate(isFavoriteProvider(movie.id));
+          },
         ),
       ],
       expandedHeight: size.height * 0.7,

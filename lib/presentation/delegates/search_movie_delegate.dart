@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router_plus/go_router_plus.dart';
 
 typedef SearchMoviesCallback = Future<List<Movie>> Function(String query);
 
@@ -149,7 +150,10 @@ class _MovieItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => onMovieSelected(context, movie),
+      onTap: () {
+        final currentPage = GoRouter.of(context).location;
+        context.push('$currentPage/movie/${movie.id}');
+      },
       child: Container(
         width: 100,
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
