@@ -2,17 +2,17 @@ import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cinemapedia/presentation/providers/providers.dart';
 
-final movieDetailsProvider = StateNotifierProvider<MovieMapNotifier, Map<String, Movie>>((ref) {
-  final fetchMovie = ref.watch(movieRepositoryProvider).getMovieDetails;
-  return MovieMapNotifier(getMovie: fetchMovie);
-});
+final movieDetailsProvider = NotifierProvider<MovieMapNotifier, Map<String, Movie>>(MovieMapNotifier.new);
 
 typedef GetMovieCallback = Future<Movie> Function(String movieId);
 
-class MovieMapNotifier extends StateNotifier<Map<String, Movie>> {
-  final GetMovieCallback getMovie;
+class MovieMapNotifier extends Notifier<Map<String, Movie>> {
+  GetMovieCallback get getMovie => ref.watch(movieRepositoryProvider).getMovieDetails;
 
-  MovieMapNotifier({required this.getMovie}) : super({});
+  @override
+  Map<String, Movie> build() {
+    return {};
+  }
 
   Future<void> loadMovie(String movieId) async {
     if (state[movieId] != null) return;

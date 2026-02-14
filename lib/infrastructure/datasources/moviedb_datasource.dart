@@ -26,18 +26,6 @@ class MoviedbDatasource extends MoviesDataSource {
     return movies;
   }
 
-  Movie _jsonToMovieDetails(Map<String, dynamic> json) {
-    final moviedbResponse = MoviedbResponse.fromJson(json);
-
-    final List<Movie> movies = moviedbResponse.results
-        .where((moviedbMovie) => moviedbMovie.posterPath != 'noposter')
-        .map((moviedbMovie) => MovieMapper.moviedbToEntity(moviedbMovie))
-        .toList();
-    final movie = movies.first;
-
-    return movie;
-  }
-
   @override
   Future<List<Movie>> getNowPlaying({int page = 1}) async {
     final response = await dio.get('/movie/now_playing', queryParameters: {
