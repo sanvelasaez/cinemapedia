@@ -199,13 +199,14 @@ class _ActorsByMovie extends ConsumerWidget {
 }
 
 // Sliver para configurar el estilo y fondo de pantalla con la imagen de la pelicula
-class _CustomSlideAppBar extends StatelessWidget {
+class _CustomSlideAppBar extends ConsumerWidget {
   final Movie movie;
   const _CustomSlideAppBar({required this.movie});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final size = MediaQuery.of(context).size;
+    final isFavoriteMovie = ref.watch(isFavoriteMovieProvider(movie.id));
 
     return SliverAppBar(
       backgroundColor: Colors.black,
@@ -214,8 +215,17 @@ class _CustomSlideAppBar extends StatelessWidget {
       pinned: true,
       actions: [
         IconButton(
-          onPressed: () {},
-          icon: const Icon(Icons.favorite_border_outlined),
+          onPressed: () async {
+            ref.read(favoriteMoviesProvider.notifier).toggleFavorite(movie);
+            ref.invalidate(isFavoriteMovieProvider(movie.id));
+          },
+          icon: isFavoriteMovie.when(
+            data: (isFavoriteMovie) => isFavoriteMovie
+                ? const Icon(Icons.favorite, color: Colors.red)
+                : const Icon(Icons.favorite_border_outlined),
+            error: (_, __) => throw Exception('Error al cargar el estado de favoritos'),
+            loading: () => CircularProgressIndicator(strokeWidth: 2),
+          ),
         ),
       ],
       flexibleSpace: FlexibleSpaceBar(
