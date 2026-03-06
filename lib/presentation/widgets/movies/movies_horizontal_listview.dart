@@ -1,6 +1,7 @@
 import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/config/helpers/human_format.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
+import 'package:cinemapedia/presentation/widgets/movies/favorite_heart_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router_plus/go_router_plus.dart';
 
@@ -92,29 +93,39 @@ class _Slide extends StatelessWidget {
             width: slideWidth,
             height: 220,
             child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.network(
-                  movie.posterPath,
-                  fit: BoxFit.cover,
-                  loadingBuilder: (context, child, loadingProgress) {
-                    if (loadingProgress != null) {
-                      return const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
+              borderRadius: BorderRadius.circular(20),
+              child: Stack(
+                children: [
+                  Image.network(
+                    movie.posterPath,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress != null) {
+                        return const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
                           ),
-                        ),
-                      );
-                    }
+                        );
+                      }
 
-                    String currentPage = GoRouter.of(context).location;
-                    return GestureDetector(
-                      onTap: () => context.push('$currentPage/movie/${movie.id}'),
-                      child: FadeIn(child: child),
-                    );
-                  },
-                )),
+                      String currentPage = GoRouter.of(context).location;
+                      return GestureDetector(
+                        onTap: () => context.push('$currentPage/movie/${movie.id}'),
+                        child: FadeIn(child: child),
+                      );
+                    },
+                  ),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: FavoriteHeartIcon(movie: movie),
+                  ),
+                ],
+              ),
+            ),
           ),
 
           const SizedBox(height: 5),

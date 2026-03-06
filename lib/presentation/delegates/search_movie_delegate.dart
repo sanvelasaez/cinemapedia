@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
+import 'package:cinemapedia/presentation/widgets/movies/favorite_heart_icon.dart';
 import 'package:flutter/material.dart';
 
 typedef SearchMoviesCallback = Future<List<Movie>> Function(String query);
@@ -156,14 +157,27 @@ class _MovieItem extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            FadeIn(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  movie.posterPath,
-                  fit: BoxFit.cover,
+            Stack(
+              children: [
+                FadeIn(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.network(
+                      movie.posterPath,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
                 ),
-              ),
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: FavoriteHeartIcon(
+                    movie: movie,
+                    iconSize: 14,
+                    padding: 3,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             Text(

@@ -21,4 +21,9 @@ class LocalStorageRepositoryImpl extends LocalStorageRepository {
   Future<void> toggleFavoriteMovie(Movie movie) {
     return datasource.toggleFavoriteMovie(movie);
   }
+
+  @override
+  Future<void> deleteAllFavoriteMovies() {
+    return datasource.deleteAllFavoriteMovies();
+  }
 }

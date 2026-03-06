@@ -33,16 +33,22 @@ class StorageMoviesNotifier extends Notifier<Map<int, Movie>> {
   Future<void> toggleFavorite(Movie movie) async {
     final localStorageRepository = ref.read(localStorageRepositoryProvider);
 
-    final isFavorite = await localStorageRepository.isMovieFavorite(movie.id);
     await localStorageRepository.toggleFavoriteMovie(movie);
 
-    print('isFavorite: $isFavorite');
+    final isFavorite = await localStorageRepository.isMovieFavorite(movie.id);
 
     if (isFavorite) {
+      state = {...state, movie.id: movie};
+    } else {
       state.remove(movie.id);
       state = {...state};
-      return;
     }
-    state = {...state, movie.id: movie};
+  }
+
+  Future<void> deleteAllFavorites() async {
+    final localStorageRepository = ref.read(localStorageRepositoryProvider);
+    state = {};
+    page = 0;
+    await localStorageRepository.deleteAllFavoriteMovies();
   }
 }

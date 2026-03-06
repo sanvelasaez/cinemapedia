@@ -75,4 +75,10 @@ class DriftDatasource extends LocalStorageDatasource {
           ),
         );
   }
+
+  @override
+  Future<void> deleteAllFavoriteMovies() async {
+    final deleteQuery = database.delete(database.favoriteMovies);
+    await deleteQuery.go();
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:cinemapedia/presentation/providers/providers.dart';
+import 'package:cinemapedia/presentation/widgets/movies/favorite_heart_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -206,7 +207,6 @@ class _CustomSlideAppBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final size = MediaQuery.of(context).size;
-    final isFavoriteMovie = ref.watch(isFavoriteMovieProvider(movie.id));
 
     return SliverAppBar(
       backgroundColor: Colors.black,
@@ -214,19 +214,12 @@ class _CustomSlideAppBar extends ConsumerWidget {
       expandedHeight: size.height * 0.7,
       pinned: true,
       actions: [
-        IconButton(
-          onPressed: () async {
-            ref.read(favoriteMoviesProvider.notifier).toggleFavorite(movie);
-            ref.invalidate(isFavoriteMovieProvider(movie.id));
-          },
-          icon: isFavoriteMovie.when(
-            data: (isFavoriteMovie) => isFavoriteMovie
-                ? const Icon(Icons.favorite, color: Colors.red)
-                : const Icon(Icons.favorite_border_outlined),
-            error: (_, __) => throw Exception('Error al cargar el estado de favoritos'),
-            loading: () => CircularProgressIndicator(strokeWidth: 2),
-          ),
+        FavoriteHeartIcon(
+          movie: movie,
+          showBackground: false,
+          iconSize: 28,
         ),
+        const SizedBox(width: 20),
       ],
       flexibleSpace: FlexibleSpaceBar(
         titlePadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
